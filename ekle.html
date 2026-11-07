@@ -1103,7 +1103,6 @@
       const hedef = (veri.hedefler && veri.hedefler[ogrenciId]) ? veri.hedefler[ogrenciId] : null;
       const sonDeneme = tumSonuclar[tumSonuclar.length - 1];
 
-      // ✅ Sadece son 3 denemeyi al (en yeni en üstte)
       const son3Deneme = tumSonuclar.slice(-3).reverse();
 
       const karnePencere = window.open('', '_blank', 'width=1100,height=900,scrollbars=yes');
@@ -1128,8 +1127,8 @@
         '.ozet-kutu.kirmizi { background: linear-gradient(135deg, #e74c3c, #c0392b); }' +
         '.ozet-kutu .sayi { font-size: 26px; font-weight: 800; }' +
         '.ozet-kutu .etiket { font-size: 12px; opacity: 0.9; margin-top: 5px; }' +
-        'table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }' +
-        'th, td { padding: 10px 8px; text-align: center; border-bottom: 1px solid #eee; }' +
+        'table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; table-layout: fixed; }' +
+        'th, td { padding: 10px 4px; text-align: center; border-bottom: 1px solid #eee; }' +
         'th { background: #2c3e50; color: #fff; font-size: 11px; text-transform: uppercase; }' +
         'td.sol { text-align: left; }' +
         'tr.son-deneme td { background: linear-gradient(90deg, #d1fae5, #a7f3d0); color: #065f46; font-weight: 700; border-top: 3px solid #27ae60; border-bottom: 3px solid #27ae60; }' +
@@ -1152,9 +1151,9 @@
       }
 
       html += '<h3 style="margin: 20px 0 10px; font-size: 16px;">📋 Son ' + son3Deneme.length + ' Deneme Sonucu</h3>';
-      html += '<table><thead><tr><th>Deneme</th><th>Tarih</th>';
+      html += '<table><thead><tr><th style="width:18%;">Deneme</th><th style="width:10%;">Tarih</th>';
       DERSLER.forEach(function(d) { html += '<th>' + d.ad + '</th>'; });
-      html += '<th>TOPLAM</th></tr></thead><tbody>';
+      html += '<th style="width:9%;background:#8e44ad;">TOPLAM</th></tr></thead><tbody>';
 
       son3Deneme.forEach(function(s, idx) {
         const sonDenemeMi = (idx === 0);
@@ -1592,7 +1591,6 @@
         return;
       }
 
-      // ✅ Sonuç haritası
       const sonucMap = {};
       veri.sonuclar.forEach(function(s) {
         if (karsilastirSeciliIdler.indexOf(s.deneme_id) !== -1) {
@@ -1601,7 +1599,6 @@
         }
       });
 
-      // ✅ Her denemenin en yüksek neti
       const denemeEnYuksek = {};
       seciliDenemeler.forEach(function(d) {
         let enY = -Infinity;
@@ -1612,7 +1609,6 @@
         denemeEnYuksek[d.id] = enY;
       });
 
-      // ✅ Öğrenci ortalamalarını ÖNCEDEN hesapla (sıralama için)
       const ogrenciOrtalamalari = {};
       ogrenciler.forEach(function(o) {
         const netler = [];
@@ -1626,7 +1622,6 @@
           : null;
       });
 
-      // ✅ ORTALAMAYA GÖRE BÜYÜKTEN KÜÇÜĞE SIRALA
       ogrenciler.sort(function(a, b) {
         const ortA = ogrenciOrtalamalari[a.id];
         const ortB = ogrenciOrtalamalari[b.id];
@@ -1637,7 +1632,6 @@
         return a.ad.localeCompare(b.ad, 'tr');
       });
 
-      // ✅ Genel ortalama
       const gecerliOrtalamalar = Object.values(ogrenciOrtalamalari).filter(function(v) { return v !== null; });
       const genelOrtalama = gecerliOrtalamalar.length > 0
         ? gecerliOrtalamalar.reduce(function(s, v) { return s + v; }, 0) / gecerliOrtalamalar.length
@@ -1703,7 +1697,7 @@
     }
 
     // ═══════════════════════════════════════════════════════
-    // TOPLU KARNE (Son 3 deneme + Son deneme yeşil)
+    // TOPLU KARNE (Son 3 deneme + Son deneme yeşil) — DÜZELTİLDİ
     // ═══════════════════════════════════════════════════════
     function topluKarneDenemeleriDoldur() {
       const sel = document.getElementById('topluKarneDenemeSec');
@@ -1754,7 +1748,7 @@
       // ✅ Sadece son 3 deneme (en yeni en üstte)
       const son3Deneme = tumSonuclar.slice(-3).reverse();
 
-      let html = '<div style="width: 1000px; background: #f8fafc; padding: 25px; font-family: \'Segoe UI\', Tahoma, sans-serif; color: #2c3e50;">' +
+      let html = '<div style="width: 1100px; background: #f8fafc; padding: 25px; font-family: \'Segoe UI\', Tahoma, sans-serif; color: #2c3e50;">' +
         '<div style="background: #fff; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); overflow: hidden;">' +
         '<div style="background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; padding: 30px 40px; text-align: center;">' +
           '<div style="font-size: 20px; margin-bottom: 5px;">📊 ÖĞRENCİ KARNESİ</div>' +
@@ -1774,14 +1768,16 @@
       }
 
       html += '<h3 style="margin: 15px 0 10px; font-size: 16px;">📋 Son ' + son3Deneme.length + ' Deneme Sonuçları</h3>';
-      html += '<table style="width: 100%; border-collapse: collapse; font-size: 12px;"><thead><tr>' +
-        '<th style="background:#2c3e50;color:#fff;padding:9px 6px;text-transform:uppercase;font-size:11px;">Deneme</th>' +
-        '<th style="background:#2c3e50;color:#fff;padding:9px 6px;text-transform:uppercase;font-size:11px;">Tarih</th>';
+
+      // ✅ TABLO: table-layout fixed + sütun genişlikleri yüzde + TOPLAM için geniş sütun
+      html += '<table style="width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed;"><thead><tr>' +
+        '<th style="background:#2c3e50;color:#fff;padding:9px 4px;text-transform:uppercase;font-size:10px;width:18%;">Deneme</th>' +
+        '<th style="background:#2c3e50;color:#fff;padding:9px 4px;text-transform:uppercase;font-size:10px;width:10%;">Tarih</th>';
 
       DERSLER.forEach(function(d) {
-        html += '<th style="background:#2c3e50;color:#fff;padding:9px 6px;text-transform:uppercase;font-size:11px;">' + d.ad + '</th>';
+        html += '<th style="background:#2c3e50;color:#fff;padding:9px 2px;text-transform:uppercase;font-size:10px;">' + d.ad + '</th>';
       });
-      html += '<th style="background:#8e44ad;color:#fff;padding:9px 6px;text-transform:uppercase;font-size:11px;">TOPLAM</th>' +
+      html += '<th style="background:#8e44ad;color:#fff;padding:9px 4px;text-transform:uppercase;font-size:10px;width:10%;">TOPLAM</th>' +
         '</tr></thead><tbody>';
 
       // ✅ Son 3 denemeyi yaz, son denemeyi yeşil vurgula
@@ -1789,13 +1785,15 @@
         const sonDenemeMi = (idx === 0);
 
         let satirStil = 'border-bottom:1px solid #eee;';
-        let hucreStil = 'padding:8px 6px;text-align:center;';
-        let denemeAdStil = 'padding:8px 6px;text-align:left;font-weight:600;';
+        let hucreStil = 'padding:8px 2px;text-align:center;font-size:11px;overflow:hidden;text-overflow:ellipsis;';
+        let denemeAdStil = 'padding:8px 4px;text-align:left;font-weight:600;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+        let toplamStil = 'padding:8px 4px;text-align:center;font-size:13px;font-weight:800;overflow:hidden;text-overflow:ellipsis;';
 
         if (sonDenemeMi) {
           satirStil = 'background: linear-gradient(90deg, #d1fae5 0%, #a7f3d0 100%); border-top: 3px solid #27ae60; border-bottom: 3px solid #27ae60;';
-          hucreStil = 'padding:10px 6px;text-align:center;color:#065f46;font-weight:700;';
-          denemeAdStil = 'padding:10px 6px;text-align:left;color:#065f46;font-weight:800;';
+          hucreStil = 'padding:10px 2px;text-align:center;color:#065f46;font-weight:700;font-size:11px;overflow:hidden;text-overflow:ellipsis;';
+          denemeAdStil = 'padding:10px 4px;text-align:left;color:#065f46;font-weight:800;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+          toplamStil = 'padding:10px 4px;text-align:center;color:#fff;background:#27ae60;font-weight:800;font-size:14px;overflow:hidden;text-overflow:ellipsis;';
         }
 
         html += '<tr style="' + satirStil + '">' +
@@ -1808,12 +1806,7 @@
           html += '<td style="' + hucreStil + '">' + parseFloat(s[d.key] || 0).toFixed(2) + '</td>';
         });
 
-        if (sonDenemeMi) {
-          html += '<td style="' + hucreStil + 'font-size:14px;background:#27ae60;color:#fff;">' +
-            parseFloat(s.toplam_net || 0).toFixed(2) + '</td>';
-        } else {
-          html += '<td style="' + hucreStil + '"><strong>' + parseFloat(s.toplam_net || 0).toFixed(2) + '</strong></td>';
-        }
+        html += '<td style="' + toplamStil + '">' + parseFloat(s.toplam_net || 0).toFixed(2) + '</td>';
 
         html += '</tr>';
       });
@@ -1902,14 +1895,16 @@
 
           konteyner.innerHTML = karneHTML;
 
-          await new Promise(function(resolve) { setTimeout(resolve, 50); });
+          await new Promise(function(resolve) { setTimeout(resolve, 80); });
 
           const hedefEl = konteyner.firstElementChild;
           const canvas = await html2canvas(hedefEl, {
-            scale: 2,
+            scale: 3,
             backgroundColor: '#f8fafc',
             useCORS: true,
-            logging: false
+            logging: false,
+            windowWidth: 1150,
+            windowHeight: hedefEl.scrollHeight + 50
           });
 
           const temizAd = ogr.ad
