@@ -148,11 +148,6 @@
     .veli-ders-kutu.toplam .ders-ok.azalis { color: #ffb3b3; }
     .veli-ders-kutu.toplam .ders-ok.sabit { color: #ddd; }
     .veli-uyari-kart { background: #fff3cd; border-left: 5px solid #ffc107; padding: 15px 20px; border-radius: 8px; margin: 15px 0; font-size: 14px; color: #856404; }
-    .veli-iyi-kart { background: #d1f2d1; border-left: 5px solid #27ae60; padding: 15px 20px; border-radius: 8px; margin: 15px 0; font-size: 14px; color: #166534; font-weight: 600; }
-    .ozet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0; }
-    .ozet-kart { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border-top: 4px solid #667eea; }
-    .ozet-kart.ay { border-top-color: #8e44ad; }
-    .ozet-baslik { font-size: 14px; font-weight: 700; color: #2c3e50; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 15px; display: flex; align-items: center; gap: 6px; }
     .giris-ekrani { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); z-index: 99999; display: flex; align-items: center; justify-content: center; padding: 20px; }
     .giris-ekrani.gizli { display: none; }
     .giris-kart { background: #fff; border-radius: 20px; padding: 50px 40px; max-width: 420px; width: 100%; box-shadow: 0 30px 80px rgba(0,0,0,0.3); text-align: center; animation: girisAnim 0.5s ease; }
@@ -210,7 +205,7 @@
     .ayt-baslik { background: linear-gradient(135deg, #8e44ad, #6c3483); color: #fff; padding: 18px 25px; border-radius: 12px; font-size: 20px; font-weight: 800; margin-bottom: 20px; box-shadow: 0 6px 20px rgba(142,68,173,0.3); }
 
     @media (max-width: 600px) { 
-      .form-grid, .istatistik, .ozet-grid { grid-template-columns: 1fr; } 
+      .form-grid, .istatistik { grid-template-columns: 1fr; } 
       .grafik-kutu { height: 320px; } 
       .veli-hedef-grid { grid-template-columns: 1fr; gap: 15px; }
       .giris-kart { padding: 35px 25px; }
@@ -412,7 +407,6 @@
           <p style="margin-bottom: 15px; color: #666; font-size: 14px;">
             Sistemdeki <b>tüm öğrencilerin</b> karnelerini ayrı ayrı <b>PNG ekran görüntüsü</b> olarak indirir.
             Her karne <b>son 3 denemeyi</b> gösterir ve <b>son deneme yeşil vurguludur</b>.
-            Her dosya <code style="background: #fff; padding: 2px 6px; border-radius: 4px; color: #8e44ad; font-weight: 700;">OgrenciAdi_karne.png</code> şeklinde kaydedilir.
           </p>
           <div class="bilgi-kutu" style="background: #fef3c7; border-left-color: #f59e0b; color: #92400e;">
             💡 <b>İpucu:</b> Tarayıcı ayarlarından <b>"Her indirmede konum sor"</b> seçeneğini açarsanız, dosyaları doğrudan <b>Masaüstüne</b> kaydedebilirsiniz.
@@ -814,7 +808,7 @@
     }
 
     // ═══════════════════════════════════════════════════════
-    // DENEME YÜKLEME (TYT / AYT ayrı)
+    // DENEME YÜKLEME
     // ═══════════════════════════════════════════════════════
     function denemeleriYukle() {
       const denemeSec = document.getElementById('denemeSec');
@@ -829,7 +823,13 @@
           opt.textContent = d.ad + ' (' + d.tarih + ')';
           denemeSec.appendChild(opt);
         });
-      if (secili) denemeSec.value = secili;
+      if (secili && denemeSec.querySelector('option[value="' + secili + '"]')) {
+        denemeSec.value = secili;
+        sonuclariGoster(secili, 'ana');
+      } else {
+        denemeSec.value = '';
+        sonuclariGoster('', 'ana');
+      }
     }
 
     function aytDenemeleriYukle() {
@@ -845,7 +845,13 @@
           opt.textContent = d.ad + ' (' + d.tarih + ')';
           denemeSec.appendChild(opt);
         });
-      if (secili) denemeSec.value = secili;
+      if (secili && denemeSec.querySelector('option[value="' + secili + '"]')) {
+        denemeSec.value = secili;
+        sonuclariGoster(secili, 'ayt');
+      } else {
+        denemeSec.value = '';
+        sonuclariGoster('', 'ayt');
+      }
     }
 
     function sinifFiltreDoldur() {
@@ -887,7 +893,7 @@
     }
 
     // ═══════════════════════════════════════════════════════
-    // SONUÇ GÖSTER (parametrik: ana / ayt)
+    // SONUÇ GÖSTER
     // ═══════════════════════════════════════════════════════
     function sonuclariGoster(denemeId, hedefSayfa) {
       hedefSayfa = hedefSayfa || 'ana';
@@ -1831,7 +1837,7 @@
     }
 
     // ═══════════════════════════════════════════════════════
-    // TOPLU KARNE (PNG)
+    // TOPLU KARNE
     // ═══════════════════════════════════════════════════════
     function topluKarneDenemeleriDoldur() {
       const sel = document.getElementById('topluKarneDenemeSec');
