@@ -1686,7 +1686,7 @@
     }
 
     // ═══════════════════════════════════════════════════════
-    // TOPLU KARNE
+    // TOPLU KARNE (GERÇEK PNG ÜRETİMİ)
     // ═══════════════════════════════════════════════════════
     function topluKarneDenemeleriDoldur() {
       const sel = document.getElementById('topluKarneDenemeSec');
@@ -1705,22 +1705,132 @@
       mesaj('⏹️ İptal edildi', 'uyari');
     }
 
+    function karneHtmlOlustur(ogr, sonuclar, hedef) {
+      const netler = sonuclar.map(function(r) { return parseFloat(r.toplam_net || 0); });
+      const ortalama = netler.reduce(function(s, v) { return s + v; }, 0) / netler.length;
+      const enIyi = Math.max.apply(null, netler);
+      const enKotu = Math.min.apply(null, netler);
+      const sonDeneme = sonuclar[sonuclar.length - 1];
+      const sonNet = parseFloat(sonDeneme.toplam_net || 0);
+      const son3 = sonuclar.slice(-3).reverse();
+
+      let h = '<div style="width:1000px;background:#fff;border-radius:16px;overflow:hidden;font-family:Segoe UI,Tahoma,sans-serif;color:#2c3e50;">';
+      h += '<div style="background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;padding:35px 40px;text-align:center;">' +
+        '<div style="font-size:22px;margin-bottom:5px;">📊 ÖĞRENCİ KARNESİ</div>' +
+        '<div style="font-size:32px;font-weight:900;margin:12px 0 8px;">' + ogr.ad + '</div>' +
+        '<div style="font-size:13px;opacity:0.9;">Deneme Bilgileri Sistemi</div></div>';
+      h += '<div style="padding:30px 40px;">';
+
+      if (hedef) {
+        const kalan = hedef - sonNet;
+        h += '<div style="background:#eff6ff;border-left:4px solid #3b82f6;padding:15px 20px;border-radius:8px;margin-bottom:25px;font-size:14px;">' +
+          '🎯 <strong>Hedef:</strong> ' + hedef.toFixed(1) +
+          ' | <strong>Son Net:</strong> ' + sonNet.toFixed(1) +
+          ' | ' + (kalan <= 0
+            ? '<span style="color:#27ae60;font-weight:700;">✅ HEDEFE ULAŞILDI!</span>'
+            : '<span style="color:#e67e22;font-weight:700;">Kalan: ' + kalan.toFixed(1) + '</span>') +
+          '</div>';
+      }
+
+      h += '<h3 style="margin:20px 0 10px;font-size:16px;">📋 Son ' + son3.length + ' Deneme Sonucu</h3>';
+      h += '<table style="width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed;">' +
+        '<thead><tr>' +
+        '<th style="background:#2c3e50;color:#fff;padding:10px 4px;font-size:11px;width:18%;">Deneme</th>' +
+        '<th style="background:#2c3e50;color:#fff;padding:10px 4px;font-size:11px;width:10%;">Tarih</th>';
+      DERSLER.forEach(function(d) {
+        h += '<th style="background:#2c3e50;color:#fff;padding:10px 4px;font-size:11px;">' + d.ad + '</th>';
+      });
+      h += '<th style="background:#8e44ad;color:#fff;padding:10px 4px;font-size:11px;width:9%;">TOPLAM</th></tr></thead><tbody>';
+
+      son3.forEach(function(s, idx) {
+        const sonMi = idx === 0;
+        const bg = sonMi
+          ? 'background:linear-gradient(90deg,#d1fae5,#a7f3d0);color:#065f46;font-weight:700;border-top:3px solid #27ae60;border-bottom:3px solid #27ae60;'
+          : '';
+        h += '<tr style="' + bg + '">' +
+          '<td style="padding:10px 4px;text-align:left;border-bottom:1px solid #eee;">' + s.deneme_ad +
+          (sonMi ? ' <span style="background:#27ae60;color:#fff;font-size:10px;padding:2px 8px;border-radius:10px;">🟢 SON</span>' : '') +
+          '</td>' +
+          '<td style="padding:10px 4px;text-align:center;border-bottom:1px solid #eee;">' + s.tarih + '</td>';
+        DERSLER.forEach(function(d) {
+          h += '<td style="padding:10px 4px;text-align:center;border-bottom:1px solid #eee;">' +
+            parseFloat(s[d.key] || 0).toFixed(2) + '</td>';
+        });
+        h += '<td style="padding:10px 4px;text-align:center;border-bottom:1px solid #eee;"><strong>' +
+          parseFloat(s.toplam_net || 0).toFixed(2) + '</strong></td></tr>';
+      });
+      h += '</tbody></table>';
+
+      h += '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin:25px 0;">' +
+        '<div style="background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;padding:20px;border-radius:12px;text-align:center;">' +
+        '<div style="font-size:26px;font-weight:800;">' + sonuclar.length + '</div>' +
+        '<div style="font-size:12px;opacity:0.9;margin-top:5px;">Toplam Deneme</div></div>' +
+        '<div style="background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;padding:20px;border-radius:12px;text-align:center;">' +
+        '<div style="font-size:26px;font-weight:800;">' + ortalama.toFixed(1) + '</div>' +
+        '<div style="font-size:12px;opacity:0.9;margin-top:5px;">Ortalama Net</div></div>' +
+        '<div style="background:linear-gradient(135deg,#27ae60,#16a34a);color:#fff;padding:20px;border-radius:12px;text-align:center;">' +
+        '<div style="font-size:26px;font-weight:800;">' + enIyi.toFixed(1) + '</div>' +
+        '<div style="font-size:12px;opacity:0.9;margin-top:5px;">En Yüksek</div></div>' +
+        '<div style="background:linear-gradient(135deg,#e74c3c,#c0392b);color:#fff;padding:20px;border-radius:12px;text-align:center;">' +
+        '<div style="font-size:26px;font-weight:800;">' + enKotu.toFixed(1) + '</div>' +
+        '<div style="font-size:12px;opacity:0.9;margin-top:5px;">En Düşük</div></div>' +
+        '</div>';
+
+      h += '</div></div>';
+      return h;
+    }
+
     async function topluKarneAl() {
       topluKarneIptalEdildi = false;
       const durum = document.getElementById('topluKarneDurum');
       const btn = document.getElementById('topluKarneButon');
       const iptalBtn = document.getElementById('topluKarneIptalButon');
       if (veri.ogrenciler.length === 0) return mesaj('Öğrenci yok!', 'hata');
+
       btn.disabled = true;
       iptalBtn.style.display = 'inline-block';
-      durum.innerHTML = '<div style="color:#8e44ad;font-weight:700;">⏳ İşleniyor...</div>';
+
+      const maxDenemeId = parseInt(document.getElementById('topluKarneDenemeSec').value) || null;
+      const maxDeneme = maxDenemeId ? veri.denemeler.find(function(d) { return d.id === maxDenemeId; }) : null;
 
       let tamam = 0;
       for (const ogr of veri.ogrenciler) {
         if (topluKarneIptalEdildi) break;
+        durum.innerHTML = '<div style="color:#8e44ad;font-weight:700;">⏳ ' + (tamam + 1) + ' / ' + veri.ogrenciler.length + ' — ' + ogr.ad + '</div>';
+
+        let sonuclar = veri.sonuclar.filter(function(s) { return s.ogrenci_id === ogr.id; })
+          .map(function(s) {
+            const d = veri.denemeler.find(function(x) { return x.id === s.deneme_id; });
+            return Object.assign({}, s, {
+              deneme_ad: d ? d.ad : '-',
+              tarih: d ? d.tarih : '-'
+            });
+          })
+          .sort(function(a, b) { return a.tarih.localeCompare(b.tarih); });
+
+        if (maxDeneme) sonuclar = sonuclar.filter(function(s) { return s.tarih <= maxDeneme.tarih; });
+        if (sonuclar.length === 0) { tamam++; continue; }
+
+        const hedef = (veri.hedefler && veri.hedefler[ogr.id]) ? veri.hedefler[ogr.id] : null;
+        const html = karneHtmlOlustur(ogr, sonuclar, hedef);
+
+        const gecici = document.createElement('div');
+        gecici.style.cssText = 'position:fixed;left:-99999px;top:0;';
+        gecici.innerHTML = html;
+        document.body.appendChild(gecici);
+
+        try {
+          const canvas = await html2canvas(gecici.firstChild, { scale: 1.5, backgroundColor: '#fff', useCORS: true });
+          const link = document.createElement('a');
+          link.download = ogr.ad.replace(/[^a-zA-Z0-9]/g, '_') + '_karne.png';
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+        } catch (err) {
+          console.error('Karne hatası:', err);
+        }
+        document.body.removeChild(gecici);
         tamam++;
-        durum.innerHTML = '<div style="color:#8e44ad;font-weight:700;">⏳ ' + tamam + ' / ' + veri.ogrenciler.length + '</div>';
-        await new Promise(function(r) { setTimeout(r, 50); });
+        await new Promise(function(r) { setTimeout(r, 200); });
       }
 
       btn.disabled = false;
@@ -1773,7 +1883,7 @@
     }
 
     // ═══════════════════════════════════════════════════════
-    // EXCEL ZONE OLAYLARI
+    // OLAYLAR
     // ═══════════════════════════════════════════════════════
     document.addEventListener('DOMContentLoaded', function() {
       const zone = document.getElementById('excelZone');
